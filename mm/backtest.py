@@ -34,12 +34,22 @@ def find_fills(market, seconds, buy, sell, touch=False):
     else:
         bought, sold = lowest_sale < buy, highest_purchase > sell
 
-    value = market.mid_at(seconds + DELAY + LIFETIME + VALUE_AFTER)
     fills = pd.concat([
-        pd.DataFrame({"time": seconds, "side": 1, "price": buy, "value": value})[bought],
-        pd.DataFrame({"time": seconds, "side": -1, "price": sell, "value": value})[sold],
+        pd.DataFrame({"time": seconds, "side": 1, "price": buy})[bought],
+        pd.DataFrame({"time": seconds, "side": -1, "price": sell})[sold],
     ]).sort_values("time", kind="stable", ignore_index=True)
-    fills["result_bp"] = fills.side * (fills.value - fills.price) / fills.price * 1e4
+
+    # Follow the mid price from the decision to the valuation. The three parts
+    # show where the money is made or lost, and add up to the result exactly.
+    expiry = fills.time + DELAY + LIFETIME
+    decided = market.mid_at(fills.time)
+    expired = market.mid_at(expiry)
+    valued = market.mid_at(expiry + VALUE_AFTER)
+    in_bp = fills.side / fills.price * 1e4
+    fills["earned_bp"] = in_bp * (decided - fills.price)   # quoting away from the mid price
+    fills["during_bp"] = in_bp * (expired - decided)       # price move until the quote expired
+    fills["after_bp"] = in_bp * (valued - expired)         # price move in the 5 s after that
+    fills["result_bp"] = in_bp * (valued - fills.price)
     return fills
 
 
@@ -83,14 +93,15 @@ def width_for_rate(market, signal, k, rate, widest=50.0):
     return min(low, high, key=lambda w: abs(fill_rate(market, signal, k, w) - rate))
 
 
-def matched_widths(market, signal, k):
-    """Widths that make both strategies trade equally often: (fixed, learning).
+def matched_widths(market, signals, k):
+    """The width of each strategy that makes all of them trade equally often.
 
-    If either strategy cannot reach the target rate, both use the highest rate
-    that both can reach. Prices move in whole ticks, so the fixed strategy cannot
-    hit every rate exactly; the learning one is matched to the rate it does get.
+    If one of them cannot reach the target rate, all use the highest rate that
+    every strategy can reach. Prices move in whole ticks, so the fixed strategy
+    cannot hit every rate exactly; the others are matched to the rate it does get.
     """
-    reachable = min(TARGET_RATE, fill_rate(market, signal, 0, 0), fill_rate(market, signal, k, 0))
-    fixed = width_for_rate(market, signal, 0, reachable)
-    learning = width_for_rate(market, signal, k, fill_rate(market, signal, 0, fixed))
-    return fixed, learning
+    reachable = min(TARGET_RATE, *(fill_rate(market, signals[s], k[s], 0) for s in signals))
+    fixed = width_for_rate(market, signals["fixed"], 0, reachable)
+    rate = fill_rate(market, signals["fixed"], 0, fixed)
+    others = [s for s in signals if s != "fixed"]
+    return {"fixed": fixed, **{s: width_for_rate(market, signals[s], k[s], rate) for s in others}}

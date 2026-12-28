@@ -62,7 +62,7 @@ def test_loader_reads_sides_and_drops_trades_near_a_gap(tmp_path):
     path = tmp_path / "recording.csv"
     path.write_text(
         "recv_time,event,market,bid,bid_size,ask,ask_size,price,size,buyer_is_maker,trade_id,trade_time\n"
-        "100,quote,btcusdt,9,1,11,1,,,,,\n"
+        "100,quote,btcusdt,9,3,11,1,,,,,\n"
         "101,trade,btcusdt,,,,,11,1,0,1,101\n"
         "102,trade,btcusdt,,,,,9,1,1,2,102\n"
         "190,trade,btcusdt,,,,,9,1,1,3,190\n"
@@ -76,3 +76,4 @@ def test_loader_reads_sides_and_drops_trades_near_a_gap(tmp_path):
     assert market.gaps == [(200, 205)]
     assert market.missing_trades == 2
     assert market.mid_at([150])[0] == 10
+    assert market.imbalance.tolist() == [0.5, 0]

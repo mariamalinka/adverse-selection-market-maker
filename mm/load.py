@@ -15,6 +15,7 @@ class Market:
     quote_time: np.ndarray
     bid: np.ndarray
     ask: np.ndarray
+    imbalance: np.ndarray  # -1 = all the size at the best prices is for sale, +1 = all wants to buy
     trades: pd.DataFrame  # columns: time, price, size, side (+1 = buyer was the aggressor)
     gaps: list            # (start, end) of every lost connection
     missing_trades: int   # holes in Binance's trade numbering
@@ -29,9 +30,13 @@ class Market:
         Times outside the recording give NaN.
         """
         times = np.asarray(times, dtype=float)
-        index = np.searchsorted(self.quote_time, times, side="right") - 1
+        index = self.last_quote(times)
         inside = (index >= 0) & (times <= self.quote_time[-1])
         return np.where(inside, self.mid[index], np.nan)
+
+    def last_quote(self, times):
+        """Position of the last quote received at or before each time (-1 if none)."""
+        return np.searchsorted(self.quote_time, times, side="right") - 1
 
     def near_gap(self, times):
         """True for each time that is too close to a lost connection to be used."""
@@ -63,8 +68,9 @@ def load(path):
             "side": np.where(raw.buyer_is_maker == 1, -1, 1),
         })
         steps = raw.trade_id.diff().dropna()
+        imbalance = (quotes.bid_size - quotes.ask_size) / (quotes.bid_size + quotes.ask_size)
         market = Market(quotes.recv_time.to_numpy(), quotes.bid.to_numpy(), quotes.ask.to_numpy(),
-                        trades, gaps, int((steps - 1).sum()))
+                        imbalance.to_numpy(), trades, gaps, int((steps - 1).sum()))
         market.trades = trades[~market.near_gap(trades.time)].reset_index(drop=True)
         markets[name] = market
     return markets

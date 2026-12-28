@@ -1,10 +1,16 @@
 market,measure,mean,low,high,fills,fills_per_second
 btcusdt,fixed,-1.12781,-1.38271,-0.894223,718,0.100251
 btcusdt,learning,-1.1339,-1.37599,-0.886515,720,0.100531
-btcusdt,difference,-0.00608163,-0.057692,0.0448696,,
+btcusdt,book,-1.19108,-1.42432,-0.955197,718,0.100251
+btcusdt,learning - fixed,-0.00608163,-0.057692,0.0448696,,
+btcusdt,book - fixed,-0.0632669,-0.192701,0.0680573,,
 ethusdt,fixed,-1.18445,-1.45071,-0.938893,771,0.107636
 ethusdt,learning,-1.19579,-1.45925,-0.953419,766,0.106938
-ethusdt,difference,-0.0113371,-0.0869853,0.0637877,,
+ethusdt,book,-1.19398,-1.41222,-0.98991,766,0.106938
+ethusdt,learning - fixed,-0.0113371,-0.0869853,0.0637877,,
+ethusdt,book - fixed,-0.00952769,-0.154837,0.142415,,
 solusdt,fixed,-0.0817253,-0.171482,0.00744893,3801,0.530718
 solusdt,learning,-0.0817253,-0.171482,0.00744893,3801,0.530718
-solusdt,difference,0,0,0,,
+solusdt,book,-0.0817253,-0.171482,0.00744893,3801,0.530718
+solusdt,learning - fixed,0,0,0,,
+solusdt,book - fixed,0,0,0,,

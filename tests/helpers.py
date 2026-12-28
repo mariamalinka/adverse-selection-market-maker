@@ -6,11 +6,11 @@ import pandas as pd
 from mm.load import Market
 
 
-def make_market(quote_time, mid, trades, half_spread=0.005):
+def make_market(quote_time, mid, trades, half_spread=0.005, imbalance=0.0):
     trades = pd.DataFrame(trades, columns=["time", "price", "size", "side"])
     mid = np.asarray(mid, dtype=float)
     return Market(np.asarray(quote_time, dtype=float), mid - half_spread, mid + half_spread,
-                  trades, gaps=[], missing_trades=0)
+                  np.full(len(mid), imbalance), trades, gaps=[], missing_trades=0)
 
 
 def random_market(effect_bp, seconds=20_000, seed=1):

@@ -28,6 +28,11 @@ def test_hand_written_example():
     # valued at 0 + 6.2 s (mid 100.5) and 2 + 6.2 s (mid 99)
     assert fills.result_bp.tolist() == pytest.approx([1.5 / 99 * 1e4, 2 / 101 * 1e4])
 
+    # first fill: bought 1 below the mid of 100, then the mid rose by 0.5 after the quote expired
+    parts = fills[["earned_bp", "during_bp", "after_bp"]]
+    assert parts.iloc[0].tolist() == pytest.approx([1 / 99 * 1e4, 0, 0.5 / 99 * 1e4])
+    assert parts.sum(axis=1).tolist() == pytest.approx(fills.result_bp.tolist())
+
     looser = find_fills(market, seconds, buy, sell, touch=True)
     assert looser[["time", "side"]].values.tolist() == [[0, 1], [1, 1], [2, -1]]
     assert looser.result_bp[1] == pytest.approx(1 / 99 * 1e4)  # 1 + 6.2 s: mid 100
@@ -42,6 +47,7 @@ def test_matched_widths_give_equal_rates():
     market = make_market(market.quote_time, market.mid,
                          {"time": time, "price": price, "size": 1.0, "side": side})
     signal = rng.uniform(-1, 1, len(decision_seconds(market)))
-    fixed, learning = matched_widths(market, signal, k=2.0)
-    assert fill_rate(market, signal, 0, fixed) == pytest.approx(0.1, abs=0.01)
-    assert fill_rate(market, signal, 2.0, learning) == pytest.approx(0.1, abs=0.01)
+    k = {"fixed": 0, "learning": 2.0}
+    widths = matched_widths(market, {"fixed": 0 * signal, "learning": signal}, k)
+    for strategy, width in widths.items():
+        assert fill_rate(market, signal, k[strategy], width) == pytest.approx(0.1, abs=0.01)
