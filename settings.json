@@ -1,0 +1,21 @@
+{
+  "q": 0.75,
+  "tau": 5,
+  "markets": {
+    "btcusdt": {
+      "k": 0.7098,
+      "w_fixed": 1.5988,
+      "w_learning": 1.5821
+    },
+    "ethusdt": {
+      "k": 1.3002,
+      "w_fixed": 1.4972,
+      "w_learning": 1.4762
+    },
+    "solusdt": {
+      "k": 0.9412,
+      "w_fixed": 0.0,
+      "w_learning": 0.0
+    }
+  }
+}

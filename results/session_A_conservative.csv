@@ -1,0 +1,10 @@
+market,measure,mean,low,high,fills,fills_per_second
+btcusdt,fixed,-1.12928,-1.38652,-0.8957,717,0.100112
+btcusdt,learning,-1.13858,-1.37633,-0.898329,717,0.100112
+btcusdt,difference,-0.00930006,-0.0665843,0.0468321,,
+ethusdt,fixed,-1.24456,-1.51673,-0.99694,716,0.0999581
+ethusdt,learning,-1.23867,-1.51184,-0.986842,717,0.100098
+ethusdt,difference,0.00589355,-0.0656449,0.0774919,,
+solusdt,fixed,-1.86016,-2.07415,-1.64364,681,0.0950852
+solusdt,learning,-1.86016,-2.07415,-1.64364,681,0.0950852
+solusdt,difference,0,0,0,,
