@@ -2,3 +2,5 @@
 data/raw/
 __pycache__/
 .pytest_cache/
+figures/sample/
+results/sample/
