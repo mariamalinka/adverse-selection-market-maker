@@ -36,23 +36,23 @@ def _points(ax, x, rows, color, label, **style):
                 color=color, label=label, marker="o", markersize=7, capsize=3, **style)
 
 
-def _side_by_side(ax, table, column, colors, spacing=0.24):
-    """One point per market and series, with the averages written next to them."""
+def _side_by_side(ax, table, column, colors, spacing=0.24, form="{:.2f}"):
+    """One point per market and series, with the averages written above them."""
     markets = list(table.market.unique())
     for i, (name, color) in enumerate(colors.items()):
         rows = table[table[column] == name]
         shift = (i - (len(colors) - 1) / 2) * spacing
         x = [markets.index(market) + shift for market in rows.market]
         _points(ax, x, rows, color, name, linestyle="none")
-        _write_values(ax, x, rows["mean"])
+        _write_values(ax, x, rows, form)
     _market_axis(ax, markets)
     ax.legend(loc="lower left", bbox_to_anchor=(0, 1), ncol=len(colors), borderaxespad=0.2)
 
 
-def _write_values(ax, x, values, form="{:.2f}"):
-    for position, value in zip(x, values):
-        ax.annotate(form.format(value), (position, value), xytext=(6, 0), fontsize=8,
-                    textcoords="offset points", va="center")
+def _write_values(ax, x, rows, form):
+    for position, value, top in zip(x, rows["mean"], rows["high"]):
+        ax.annotate(form.format(value), (position, top), xytext=(0, 6), fontsize=8,
+                    textcoords="offset points", ha="center")
 
 
 def _market_axis(ax, markets):
@@ -130,7 +130,8 @@ def final_result(table, path):
     _side_by_side(left, table, "measure", COLORS)
     left.set_ylabel("result per trade, basis points")
     _side_by_side(right, table, "measure",
-                  {f"{s} - fixed": COLORS[s] for s in ("learning", "book")})
+                  {f"{s} - fixed": COLORS[s] for s in ("learning", "book")},
+                  spacing=0.4, form="{:.3f}")
     _finish(figure, "Final test: sessions C, D and E, never looked at before",
             "Average result per trade before fees, with 95% intervals. "
             "Right, above 0: better than fixed quotes.", path)
