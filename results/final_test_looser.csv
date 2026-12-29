@@ -1,0 +1,16 @@
+market,measure,mean,low,high,fills,fills_per_second
+btcusdt,fixed,-1.20447,-1.36952,-1.03166,2486,0.115709
+btcusdt,learning,-1.21174,-1.38242,-1.04131,2480,0.115429
+btcusdt,book,-1.20093,-1.35944,-1.04563,2454,0.114219
+btcusdt,learning - fixed,-0.00726886,-0.0271652,0.0129028,,
+btcusdt,book - fixed,0.00353945,-0.0792982,0.0923699,,
+ethusdt,fixed,-1.15097,-1.32073,-0.994952,2958,0.137677
+ethusdt,learning,-1.12523,-1.29983,-0.963405,2928,0.136281
+ethusdt,book,-1.09896,-1.2668,-0.934307,3094,0.144007
+ethusdt,learning - fixed,0.0257391,-0.0179955,0.0696483,,
+ethusdt,book - fixed,0.0520103,-0.0308694,0.132564,,
+solusdt,fixed,0.125925,0.0689625,0.181257,13565,0.631488
+solusdt,learning,0.125925,0.0689625,0.181257,13565,0.631488
+solusdt,book,0.125925,0.0689625,0.181257,13565,0.631488
+solusdt,learning - fixed,0,0,0,,
+solusdt,book - fixed,0,0,0,,
