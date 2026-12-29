@@ -2,6 +2,7 @@
 
     python run_all.py                recreate the tables and charts
     python run_all.py --fit          choose the settings again on session A
+    python run_all.py --simulate     repeat the simulated market
     python run_all.py --final-test   open sessions C, D and E; works only once
 
 Without the full recordings, which are too large for GitHub, charts 1-4 are made
@@ -21,6 +22,7 @@ from mm.backtest import decision_seconds, matched_widths, run
 from mm.belief import Q_CHOICES, TAU_CHOICES, signal_at
 from mm.load import bursts, load, summary
 from mm.markout import HORIZONS, markout
+from mm.simulate import simulation_table
 from mm.stats import difference_ci, mean_ci
 from mm.strategies import STRATEGIES, fit_k, signals
 
@@ -31,6 +33,7 @@ SETTINGS = ROOT / "settings.json"
 FIGURES = ROOT / "figures"
 RESULTS = ROOT / "results"
 FINAL = RESULTS / "final_test.csv"
+SIMULATION = RESULTS / "simulation.csv"
 WIDTHS = np.arange(0, 3.01, 0.25)  # basis points, for chart 3
 FINAL_SESSIONS = "CDE"
 PARTS = ("earned", "during", "after", "result")
@@ -193,12 +196,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fit", action="store_true", help="choose the settings again on session A")
+    parser.add_argument("--simulate", action="store_true", help="repeat the simulated market")
     parser.add_argument("--final-test", action="store_true", help="open sessions C, D and E, only once")
     args = parser.parse_args()
 
     if args.fit:
         SETTINGS.write_text(json.dumps(fit_settings(load(RAW / "A.csv")), indent=2) + "\n")
     settings = json.loads(SETTINGS.read_text())
+    if args.simulate:
+        simulation_table(settings["q"], settings["tau"]).to_csv(SIMULATION, index=False,
+                                                                float_format="%.6g")
     if args.final_test:
         final_test(settings)
 
@@ -213,6 +220,9 @@ def main():
         result = pd.read_csv(FINAL)
         show("Final test, sessions C, D and E, before fees", result)
         charts.final_result(result, FIGURES / "5_final_test.png")
+    if SIMULATION.exists():
+        real_k = {m: settings["markets"][m]["learning"]["k"] for m in ("btcusdt", "ethusdt")}
+        charts.simulated_gain(pd.read_csv(SIMULATION), real_k, FIGURES / "6_simulation.png")
 
 
 if __name__ == "__main__":

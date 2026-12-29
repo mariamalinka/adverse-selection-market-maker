@@ -1,4 +1,4 @@
-"""The five charts. Each function draws one table of results and saves it."""
+"""The six charts. Each function draws one table of results and saves it."""
 
 import matplotlib
 
@@ -135,3 +135,29 @@ def final_result(table, path):
     _finish(figure, "Final test: sessions C, D and E, never looked at before",
             "Average result per trade before fees, with 95% intervals. "
             "Right, above 0: better than fixed quotes.", path)
+
+
+def simulated_gain(table, real_k, path):
+    """Every simulated final test, against how much the signal was worth in it."""
+    figure, ax = plt.subplots(figsize=(8, 4.4))
+    ax.axhline(0, color=MUTED, linewidth=1)
+    levels = table.groupby("one_sided")
+    k = levels.k.mean()
+    ax.plot(table.one_sided.map(k), table["mean"], "o", color=ORANGE, alpha=0.3, markersize=5,
+            markeredgewidth=0, label="one simulated test")
+    ax.plot(k, levels["mean"].mean(), "-o", color=ORANGE, markersize=7, label="average")
+    # The first two levels are close together, so their labels lean away from each other
+    for (one_sided, runs), x, align in zip(levels, k, ["right", "left"] + ["center"] * len(k)):
+        ax.annotate(f"{one_sided:.0%}\n{(runs.low > 0).sum()} of {len(runs)}", (x, runs["mean"].max()),
+                    xytext=(0, 7), textcoords="offset points", ha=align, fontsize=8)
+    for market, value in real_k.items():
+        ax.axvline(value, color=MUTED, linewidth=1, linestyle=":")
+        ax.annotate(f"real {market_label(market)[:3]}", (value, 1), xycoords=("data", "axes fraction"),
+                    xytext=(3, -10), textcoords="offset points", fontsize=8, color=MUTED)
+    ax.margins(y=0.15)
+    ax.set(xlabel="k: price move in the next 5 s when the signal is at its strongest, basis points",
+           ylabel="learning minus fixed, bp per trade")
+    ax.legend(loc=(0.42, 0.72))
+    _finish(figure, "Simulated market: how strong must informed traders be?",
+            "Labels: share of trades on the informed side, and how many tests found learning better.",
+            path)
